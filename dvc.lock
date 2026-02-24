@@ -28,19 +28,25 @@ stages:
       size: 2928
     - path: src/train.py
       hash: md5
-      md5: 878c42cc9aa2cc8aa8a390c9d71bd1d4
-      size: 8953
+      md5: 73747e9e790587a82d0c3d1e3946e714
+      size: 9935
     params:
       params.yaml:
         data.random_state: 42
         data.test_size: 0.2
-        model.max_depth: 10
-        model.n_estimators: 100
+        model_type: xgboost
+        random_forest.max_depth: 10
+        random_forest.n_estimators: 100
+        xgboost.colsample_bytree: 0.8
+        xgboost.learning_rate: 0.1
+        xgboost.max_depth: 6
+        xgboost.n_estimators: 100
+        xgboost.subsample: 0.8
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: a1acc4189e9d2867c71447583c2aaf80
-      size: 158099
+      md5: 8da0664b5e69e2dae3517eb6d6258a6d
+      size: 249724
   evaluate:
     cmd: .venv\Scripts\python.exe src/evaluate.py --model_path models/model.pkl 
       --data_path data/processed/iris_processed.csv --output_dir reports
@@ -51,12 +57,12 @@ stages:
       size: 2928
     - path: models/model.pkl
       hash: md5
-      md5: a1acc4189e9d2867c71447583c2aaf80
-      size: 158099
+      md5: 8da0664b5e69e2dae3517eb6d6258a6d
+      size: 249724
     - path: src/evaluate.py
       hash: md5
-      md5: 84d9ea122ded8cfd13b59cf495f0a326
-      size: 4888
+      md5: 32d41a6f9a9284bee0c3f805570cc391
+      size: 5259
     outs:
     - path: reports/metrics.json
       hash: md5

@@ -13,8 +13,14 @@ stages:
       - src/train.py
       - data/processed/iris_processed.csv
     params:
-      - model.n_estimators
-      - model.max_depth
+      - model_type
+      - random_forest.n_estimators
+      - random_forest.max_depth
+      - xgboost.n_estimators
+      - xgboost.max_depth
+      - xgboost.learning_rate
+      - xgboost.subsample
+      - xgboost.colsample_bytree
       - data.test_size
       - data.random_state
     outs:

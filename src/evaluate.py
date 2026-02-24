@@ -26,7 +26,17 @@ from sklearn.metrics import (
 def load_model(model_path):
     """Carrega o modelo treinado."""
     with open(model_path, "rb") as f:
-        model = pickle.load(f)
+        model_data = pickle.load(f)
+    
+    # Suporte para formato antigo (apenas modelo) e novo (dicionário)
+    if isinstance(model_data, dict):
+        model = model_data["model"]
+        model_type = model_data.get("model_type", "unknown")
+        print(f"    Tipo de modelo: {model_type}")
+    else:
+        model = model_data
+        print(f"    Tipo de modelo: unknown (formato antigo)")
+    
     return model
 
 
