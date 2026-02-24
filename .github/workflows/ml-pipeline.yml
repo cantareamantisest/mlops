@@ -1,0 +1,112 @@
+name: ML Pipeline CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  ml-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Cache DVC data
+        uses: actions/cache@v4
+        with:
+          path: |
+            .dvc/cache
+            data/processed
+            models
+          key: ${{ runner.os }}-dvc-${{ hashFiles('dvc.yaml', 'dvc.lock', 'params.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-dvc-
+
+      - name: Configure Git for DVC
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+
+      - name: Initialize DVC
+        run: |
+          dvc init --no-scm
+          dvc remote add -d storage /tmp/dvcstore
+
+      - name: Run tests with pytest
+        run: |
+          pytest tests/ -v --tb=short --junitxml=test-results.xml
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-results
+          path: test-results.xml
+
+      - name: Run DVC pipeline
+        run: |
+          dvc repro --force
+
+      - name: Extract metrics
+        id: metrics
+        run: |
+          echo "accuracy=$(python -c "import json; print(json.load(open('reports/metrics.json'))['accuracy'])")" >> $GITHUB_OUTPUT
+          echo "precision=$(python -c "import json; print(json.load(open('reports/metrics.json'))['precision'])")" >> $GITHUB_OUTPUT
+          echo "recall=$(python -c "import json; print(json.load(open('reports/metrics.json'))['recall'])")" >> $GITHUB_OUTPUT
+          echo "f1=$(python -c "import json; print(json.load(open('reports/metrics.json'))['f1'])")" >> $GITHUB_OUTPUT
+
+      - name: Check metrics regression
+        run: |
+          python src/check_metrics.py \
+            --current-metrics reports/metrics.json \
+            --baseline-metrics reports/baseline_metrics.json \
+            --thresholds "accuracy:0.8,precision:0.8,recall:0.8,f1:0.8" \
+            --tolerance 0.02
+
+      - name: Update baseline (main branch only)
+        if: github.ref == 'refs/heads/main' && success()
+        run: |
+          cp reports/metrics.json reports/baseline_metrics.json
+
+      - name: Upload model artifact
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: trained-model
+          path: models/model.pkl
+          retention-days: 7
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ml-reports
+          path: |
+            reports/
+            artifacts/
+          retention-days: 7
+
+      - name: Print metrics summary
+        run: |
+          echo "## 📊 Métricas do Modelo" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Métrica | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Accuracy | ${{ steps.metrics.outputs.accuracy }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Precision | ${{ steps.metrics.outputs.precision }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Recall | ${{ steps.metrics.outputs.recall }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| F1-Score | ${{ steps.metrics.outputs.f1 }} |" >> $GITHUB_STEP_SUMMARY
