@@ -3,14 +3,14 @@ model_type: xgboost
 
 # Parâmetros RandomForest
 random_forest:
-  n_estimators: 100
-  max_depth: 10
+  n_estimators: 200
+  max_depth: 15
 
 # Parâmetros XGBoost
 xgboost:
-  n_estimators: 100
+  n_estimators: 150
   max_depth: 6
-  learning_rate: 0.1
+  learning_rate: 0.05
   subsample: 0.8
   colsample_bytree: 0.8
 
