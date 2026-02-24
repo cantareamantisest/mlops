@@ -16,9 +16,10 @@ stages:
       - data/processed
 
   train:
-    cmd: .venv\Scripts\python.exe src/train.py --data_path data/processed/iris_processed.csv --model_output models/model.pkl
+    cmd: .venv\Scripts\python.exe src/train_hydra.py --config-name=hydra_config --config-path=../configs
     deps:
-      - src/train.py
+      - src/train_hydra.py
+      - configs/hydra_config.yaml
       - data/processed/iris_processed.csv
     params:
       - model_type

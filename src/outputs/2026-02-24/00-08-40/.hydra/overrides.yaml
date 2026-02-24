@@ -1,0 +1,2 @@
+- model_type=random_forest
+- random_forest.n_estimators=50
