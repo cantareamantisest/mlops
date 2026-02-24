@@ -1,0 +1,64 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: .venv\Scripts\python.exe src/preprocess.py --output_dir data/processed
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 75057d26c852017ff130d0782ad310b9.dir
+      size: 4
+      nfiles: 1
+    - path: src/preprocess.py
+      hash: md5
+      md5: 3229dcac017cd91f4a6302f37c573f08
+      size: 3066
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 8223b0ddc94af3e68632a16d685a2c8d.dir
+      size: 4303
+      nfiles: 2
+  train:
+    cmd: .venv\Scripts\python.exe src/train.py --data_path 
+      data/processed/iris_processed.csv --model_output models/model.pkl
+    deps:
+    - path: data/processed/iris_processed.csv
+      hash: md5
+      md5: 21d441a28bce4417276097df955afc50
+      size: 2928
+    - path: src/train.py
+      hash: md5
+      md5: 878c42cc9aa2cc8aa8a390c9d71bd1d4
+      size: 8953
+    params:
+      params.yaml:
+        data.random_state: 42
+        data.test_size: 0.2
+        model.max_depth: 10
+        model.n_estimators: 100
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: a1acc4189e9d2867c71447583c2aaf80
+      size: 158099
+  evaluate:
+    cmd: .venv\Scripts\python.exe src/evaluate.py --model_path models/model.pkl 
+      --data_path data/processed/iris_processed.csv --output_dir reports
+    deps:
+    - path: data/processed/iris_processed.csv
+      hash: md5
+      md5: 21d441a28bce4417276097df955afc50
+      size: 2928
+    - path: models/model.pkl
+      hash: md5
+      md5: a1acc4189e9d2867c71447583c2aaf80
+      size: 158099
+    - path: src/evaluate.py
+      hash: md5
+      md5: 84d9ea122ded8cfd13b59cf495f0a326
+      size: 4888
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 9ee7d9a4785b1fd356e5803c474bbca9
+      size: 106

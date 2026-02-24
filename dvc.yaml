@@ -1,0 +1,30 @@
+stages:
+  prepare:
+    cmd: .venv\Scripts\python.exe src/preprocess.py --output_dir data/processed
+    deps:
+      - src/preprocess.py
+      - data/raw
+    outs:
+      - data/processed
+
+  train:
+    cmd: .venv\Scripts\python.exe src/train.py --data_path data/processed/iris_processed.csv --model_output models/model.pkl
+    deps:
+      - src/train.py
+      - data/processed/iris_processed.csv
+    params:
+      - model.n_estimators
+      - model.max_depth
+      - data.test_size
+      - data.random_state
+    outs:
+      - models/model.pkl
+
+  evaluate:
+    cmd: .venv\Scripts\python.exe src/evaluate.py --model_path models/model.pkl --data_path data/processed/iris_processed.csv --output_dir reports
+    deps:
+      - src/evaluate.py
+      - models/model.pkl
+      - data/processed/iris_processed.csv
+    metrics:
+      - reports/metrics.json
