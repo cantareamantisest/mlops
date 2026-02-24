@@ -68,3 +68,21 @@ stages:
       hash: md5
       md5: 9ee7d9a4785b1fd356e5803c474bbca9
       size: 106
+  validate:
+    cmd: .venv\Scripts\python.exe src/validate.py --input_path 
+      data/processed/iris_processed.csv --output_path 
+      reports/validation_report.json
+    deps:
+    - path: data/processed/iris_processed.csv
+      hash: md5
+      md5: 21d441a28bce4417276097df955afc50
+      size: 2928
+    - path: src/validate.py
+      hash: md5
+      md5: 7ff44554c97748f6951adbbfbb2ca004
+      size: 11668
+    outs:
+    - path: reports/validation_report.json
+      hash: md5
+      md5: f76e18ce9b862fbc198946e396dc0893
+      size: 1453

@@ -1,4 +1,12 @@
 stages:
+  validate:
+    cmd: .venv\Scripts\python.exe src/validate.py --input_path data/processed/iris_processed.csv --output_path reports/validation_report.json
+    deps:
+      - src/validate.py
+      - data/processed/iris_processed.csv
+    outs:
+      - reports/validation_report.json
+
   prepare:
     cmd: .venv\Scripts\python.exe src/preprocess.py --output_dir data/processed
     deps:
