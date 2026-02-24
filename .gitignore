@@ -172,3 +172,7 @@ credentials.json
 !dvc.lock
 !params.yaml
 !*.dvc
+
+# Hydra outputs
+outputs/
+src/outputs/
