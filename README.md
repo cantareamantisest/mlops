@@ -44,12 +44,14 @@ mlops_project/
 ### Passos
 
 1. Clone o repositório:
+
 ```bash
-git clone <repository-url>
+git clone https://github.com/cantareamantisest/mlops.git
 cd mlops_project
 ```
 
 2. Crie um ambiente virtual:
+
 ```bash
 python -m venv venv
 source venv/bin/activate  # Linux/Mac
@@ -58,6 +60,7 @@ venv\Scripts\activate     # Windows
 ```
 
 3. Instale as dependências:
+
 ```bash
 pip install -r requirements.txt
 # ou
@@ -65,6 +68,7 @@ pip install -e ".[dev]"
 ```
 
 4. Configure o DVC (opcional):
+
 ```bash
 dvc init
 dvc remote add -d myremote <remote-url>
@@ -151,4 +155,4 @@ Este projeto está sob a licença MIT.
 
 ## 📞 Contato
 
-Seu Nome - your.email@example.com
+Karl Anderson - karl.avelino@protonmail.com
